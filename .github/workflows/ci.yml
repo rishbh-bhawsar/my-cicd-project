@@ -14,19 +14,22 @@ on:
       - develop
 
 jobs:
-  # Runs on ALL branches — always check code quality
   lint-and-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: 'npm'
-      - run: npm ci
-      - run: npm run test npx ng test --watch=false --browsers=ChromeHeadless
 
-  # Build runs on develop, release, main only
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm run test -- --watch=false --browsers=ChromeHeadless
+
   build:
     needs: lint-and-test
     runs-on: ubuntu-latest
@@ -36,27 +39,38 @@ jobs:
       startsWith(github.ref, 'refs/heads/release/')
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: 'npm'
-      - run: npm ci
-      - run: npm run build
 
-  # Deploy ONLY from main
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: 'npm'
-      - run: npm ci
-      - run: npm run build -- --base-href /my-angular-cicd/
-      - uses: peaceiris/actions-gh-pages@v3
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build for GitHub Pages
+        run: npm run build -- --base-href /my-cicd-project/
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./dist/my-angular-cicd/browser
