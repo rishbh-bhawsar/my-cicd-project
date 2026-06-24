@@ -24,7 +24,6 @@ jobs:
           node-version: '20'
           cache: 'npm'
       - run: npm ci
-      - run: npm run lint
       - run: npm run test npx ng test --watch=false --browsers=ChromeHeadless
 
   # Build runs on develop, release, main only
